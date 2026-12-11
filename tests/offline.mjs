@@ -1,0 +1,21 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
+const ctx = await b.newContext({ viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+await page.goto('http://localhost:4173/');
+await page.waitForTimeout(3000);
+console.log('sw controlled?', await page.evaluate(async () => { await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller || 'ready'; }));
+await ctx.setOffline(true);
+await page.reload();
+await page.waitForTimeout(1500);
+await page.click('.power');
+await page.waitForTimeout(800);
+// choose grand piano and play
+await page.evaluate(async () => { const { store, useStudio, studio } = window.__ps; const k = useStudio.getState().project.tracks.find(t=>t.kind==='instrument'); store.mutate(d=>{d.tracks.find(t=>t.id===k.id).instrumentId='grand';}); });
+await page.waitForTimeout(2500);
+const pk = await page.evaluate(async () => { const { useStudio, studio, engine, peakOf } = window.__ps; const k = useStudio.getState().project.tracks.find(t=>t.kind==='instrument'); studio.noteOn(k.id, 60, 0.9); let p=0; for (let i=0;i<30;i++){ await new Promise(r=>setTimeout(r,10)); p=Math.max(p,peakOf(engine.graph.strips.get(k.id).meterL)); } studio.noteOff(k.id,60); return p; });
+console.log('offline grand piano peak', pk);
+await page.screenshot({ path: '/tmp/offline.png' });
+console.log('errors', errs);
+await b.close();

@@ -567,3 +567,4 @@ input[type=text] { background: #120f0b; color: var(--amber); border: none; borde
 .lab-kb { flex: 0 0 62px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px; overflow: hidden; }
 .lab-row .lab-sec:has(.env-graph) .lab-knobs { grid-template-columns: repeat(4, auto); }
 @media (max-height: 380px) { .lab-knobs .knob svg { width: 36px; height: 36px; } .lab-knobs { gap: 14px 6px; padding-top: 8px; } .env-graph { height: 40px; } }
+.export-player { width: 100%; margin-top: 8px; height: 40px; }

@@ -131,6 +131,7 @@ function ExportTab() {
   const p = useStudio((s) => s.project);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [scope, setScope] = useState<'song' | 'loop'>(p.sections.length || p.tracks.some((t) => t.clips.some((c) => c.start >= p.loop.end)) ? 'song' : 'loop');
   const [loops, setLoops] = useState(4);
   const safeName = p.name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'pocket_studio';
@@ -146,7 +147,9 @@ function ExportTab() {
       const buf = await renderProject(p, S().userPresets, { ...r });
       const trimmed = trimTail(buf, Math.floor(((r.to - r.from) * r.repeats * engine.secondsPerTickFor(p.bpm)) * buf.sampleRate));
       const a = analyse(trimmed);
-      const how = await deliverFile(encodeWav(trimmed), `${safeName}.wav`);
+      const wav = encodeWav(trimmed);
+      setPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(wav); });
+      const how = await deliverFile(wav, `${safeName}.wav`);
       setResult(`${how === 'shared' ? 'Shared' : 'Saved'} ${safeName}.wav · ${a.seconds.toFixed(1)}s · peak ${a.peakDb.toFixed(1)} dBFS`);
       haptic('confirm');
     } catch (e) {
@@ -197,6 +200,7 @@ function ExportTab() {
       </div>
       {busy && <p className="hint" style={{ color: 'var(--amber)' }}>{busy}</p>}
       {result && <p className="hint" style={{ color: 'var(--green)' }}>{result}</p>}
+      {preview && <audio className="export-player" controls src={preview} />}
       <p className="hint">Exports render offline through the same instruments, mixer and effects you hear, at 44.1 kHz / 16-bit stereo. On Android the share sheet opens so you can save to Files or Drive.</p>
     </div>
   );
