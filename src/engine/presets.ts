@@ -224,4 +224,14 @@ export const FACTORY_PRESETS: InstrumentPreset[] = [
   }),
 ];
 
+// Loudness trim measured by the automated preset test (peak of a two-note
+// chord), so switching presets doesn't jump wildly in level.
+const LEVEL_TRIM: Record<string, number> = {felt: 0.75, epiano: 0.77, wurli: 0.35, clav: 4, organ: 0.75, alead: 1.67, monolead: 0.43, wavetex: 4, arpsynth: 1.74, subbass: 1.39, synbass: 0.35, vbass: 0.44, strings: 1.45, brass: 1.31, choir: 1.78, tbells: 1.45, cinema: 1.5, drone: 4, fxnoise: 4};
+for (const p of FACTORY_PRESETS) {
+  const k = LEVEL_TRIM[p.id];
+  if (!k) continue;
+  if (p.engine === 'sample' && p.sample) p.sample.volume *= k;
+  else p.synth.volume *= k;
+}
+
 export const FACTORY_BY_ID: Record<string, InstrumentPreset> = Object.fromEntries(FACTORY_PRESETS.map((p) => [p.id, p]));
